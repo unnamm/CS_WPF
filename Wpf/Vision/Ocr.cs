@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Text.RegularExpressions;
+using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage.Streams;
@@ -37,12 +38,12 @@ namespace Vision
             _stream.Seek(0);
 
             var decoder = await BitmapDecoder.CreateAsync(_stream);
-            using var softwareBitmap = await decoder.GetSoftwareBitmapAsync(
-                BitmapPixelFormat.Bgra8,
-                BitmapAlphaMode.Premultiplied);
+            using var softwareBitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
 
             var result = await _ocrEngine.RecognizeAsync(softwareBitmap);
             return result;
         }
+
+        public IAsyncOperation<OcrResult> GetOcrAsync(SoftwareBitmap bitmap) => _ocrEngine.RecognizeAsync(bitmap);
     }
 }

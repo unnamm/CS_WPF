@@ -5,8 +5,10 @@ using Microsoft.Win32;
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Windows.Graphics.Imaging;
 
 namespace UI.ViewModel
 {
@@ -25,7 +27,7 @@ namespace UI.ViewModel
         [RelayCommand]
         async Task SelectImage()
         {
-            using var a = _logger.BeginScope("SelectImage");
+            using var _ = _logger.BeginScope("SelectImage");
             try
             {
                 var dialog = new OpenFileDialog
@@ -36,13 +38,18 @@ namespace UI.ViewModel
                 if (dialog.ShowDialog() != true)
                     return;
 
-                Image = LoadWithExifRotation(dialog.FileName);
-
-                var imageData = File.ReadAllBytes(dialog.FileName);
                 var stopwatch = Stopwatch.StartNew();
-                var result = await _ocr.GetOcrAsync(imageData);
+                Image = LoadWithExifRotation(dialog.FileName);
+                _logger.LogInformation("load image: {stopwatch}", stopwatch);
+                stopwatch.Restart();
+
+                using var softwareBitmap = ToSoftwareBitmap(Image);
+                _logger.LogInformation("convert image: {stopwatch}", stopwatch);
+                stopwatch.Restart();
+
+                var result = await _ocr.GetOcrAsync(softwareBitmap);
                 stopwatch.Stop();
-                _logger.LogInformation("\n tasktime: {time}\n{lines}", stopwatch, result.Text);
+                _logger.LogInformation("ocr: {time}\n{lines}", stopwatch, result.Text);
             }
             catch (Exception ex)
             {
@@ -53,7 +60,7 @@ namespace UI.ViewModel
         static BitmapSource LoadWithExifRotation(string path)
         {
             using var stream = File.OpenRead(path);
-            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+            var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             var frame = decoder.Frames[0];
 
             var angle = 0;
@@ -72,6 +79,21 @@ namespace UI.ViewModel
             BitmapSource bitmap = angle == 0 ? frame : new TransformedBitmap(frame, new RotateTransform(angle));
             bitmap.Freeze();
             return bitmap;
+        }
+
+        static SoftwareBitmap ToSoftwareBitmap(BitmapSource bitmap)
+        {
+            if (bitmap.Format != PixelFormats.Pbgra32)
+                bitmap = new FormatConvertedBitmap(bitmap, PixelFormats.Pbgra32, null, 0);
+
+            var width = bitmap.PixelWidth;
+            var height = bitmap.PixelHeight;
+            var stride = width * 4;
+
+            var pixels = new byte[stride * height];
+            bitmap.CopyPixels(pixels, stride, 0);
+
+            return SoftwareBitmap.CreateCopyFromBuffer(pixels.AsBuffer(), BitmapPixelFormat.Bgra8, width, height, BitmapAlphaMode.Premultiplied);
         }
     }
 }
