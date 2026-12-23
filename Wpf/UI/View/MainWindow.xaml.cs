@@ -12,7 +12,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Wpf.Ui.Controls;
 
-namespace UI
+namespace UI.View
 {
     public partial class MainWindow : Window
     {

@@ -8,6 +8,7 @@ using System.Reflection;
 using UI.Container;
 using UI.Model;
 using UI.Rapper;
+using UI.View;
 
 namespace UI.ViewModel
 {

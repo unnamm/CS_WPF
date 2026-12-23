@@ -11,8 +11,8 @@ using System.Resources;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using UI;
 using UI.Container;
+using UI.View;
 using UI.ViewModel;
 using Wpf.Ui.Markup;
 

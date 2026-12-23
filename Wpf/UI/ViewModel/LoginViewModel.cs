@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Database;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
+using UI.View;
 using Wpf.Ui.Abstractions.Controls;
 
 namespace UI.ViewModel

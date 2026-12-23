@@ -7,6 +7,7 @@ using System.Text;
 using System.Windows;
 using UI;
 using UI.Container;
+using UI.View;
 
 namespace Starter
 {
