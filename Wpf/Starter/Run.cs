@@ -7,7 +7,6 @@ using System.Text;
 using System.Windows;
 using UI;
 using UI.Container;
-using Wpf.Ui.Controls;
 
 namespace Starter
 {
@@ -21,7 +20,7 @@ namespace Starter
         readonly SQLite _db;
         readonly DeviceTracker _deviceTracker;
 
-        public Run(MainWindow main, ILogger<Run> logger, Log.ViewLoggerProvider viewLog, SQLite db, MenuContainer mc, DeviceTracker dt)
+        public Run(MainWindow main, ILogger<Run> logger, Log.ViewLoggerProvider viewLog, SQLite db, DeviceTracker dt)
         {
             _logger = logger;
             _main = main;
@@ -29,10 +28,6 @@ namespace Starter
             _deviceTracker = dt;
 
             viewLog.SetInvoker(Application.Current.Dispatcher.Invoke);
-
-            mc.AddMenu<HomePage>(SymbolRegular.Home16, true);
-            mc.AddMenu<Login>(SymbolRegular.Key16, false);
-            mc.UpdateMenuState(false);
 
             _main.Closing += OnMainClosing;
         }

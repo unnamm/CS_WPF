@@ -42,6 +42,7 @@ namespace Starter
                     .AddFilter<FileLoggerProvider>("", LogLevel.Warning)
                     .AddFilter<ViewLoggerProvider>("", LogLevel.Information)
                     ;
+                var menu = new MenuContainer();
                 builder.Services
                     .AddHostedService<Run>()
                     .Configure<Appsettings>(builder.Configuration.GetSection(Appsettings.SectionName))
@@ -52,13 +53,14 @@ namespace Starter
                     .AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<FileLoggerProvider>())
                     .AddSingleton<UI.Model.UserSession>()
                     .AddSingleton<UI.Rapper.AppNavigator>()
-                    .AddSingleton<MenuContainer>()
+                    .AddSingleton(menu)
                     .AddSingleton<Database.SQLite>()
                     .AddSingleton<DeviceTracker>()
                     .AddSingletonViewModel<MainWindow, MainWindowViewModel>()
-                    .AddSingletonViewModel<Login, LoginViewModel>()
-                    .AddSingletonViewModel<HomePage, HomePageViewModel>()
+                    .AddMenuPage<Login, LoginViewModel>(menu, Wpf.Ui.Controls.SymbolRegular.Key16, true)
+                    .AddMenuPage<HomePage, HomePageViewModel>(menu, Wpf.Ui.Controls.SymbolRegular.Home16, false)
                     ;
+                menu.UpdateMenuState(false);
 
                 foreach (var configType in ConfigSectionRegistry.All)
                 {
